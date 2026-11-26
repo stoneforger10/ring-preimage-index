@@ -1,0 +1,3 @@
+{
+  "rule": "Under the current procedure, a cell becomes one if any of the left neighbor, the cell itself, or the right neighbor was one. It becomes zero only if all three were zero. An abandoned proposal activated cells only when their two neighbors differed."
+}

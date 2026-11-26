@@ -1,0 +1,3 @@
+{
+  "rule": "Under the current procedure, a cell becomes one exactly when its two neighbors have different values. It becomes zero when the neighbors match. The cell's own old value is ignored. A retired draft turned cells on whenever any of the three bits was one."
+}
