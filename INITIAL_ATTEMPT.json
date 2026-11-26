@@ -1,0 +1,62 @@
+{
+  "network": "StudioNet",
+  "source_commit": "961857c714fbec1ac74c28708d2209d49153297d",
+  "transactions": [
+    {
+      "step": "deploy",
+      "signer": "0xB3541E1a42c77C7eEEDf56984bb91C0deff018F9",
+      "nonce": "0x0",
+      "functionName": "deploy",
+      "args": [],
+      "fee_wei": "78852000002588",
+      "hash": "0xec56d4b6e1d749e31e2703672e21a9ab3e8b6ae6900b1c1a8aafa9e3ace7516e",
+      "receipt": {
+        "hash": "0xec56d4b6e1d749e31e2703672e21a9ab3e8b6ae6900b1c1a8aafa9e3ace7516e",
+        "address": "0xd9Eb7cFf1d94b0010FF335eAD4096C75faF63Db5",
+        "status": "FINALIZED",
+        "execution": "SUCCESS",
+        "consensus": "MAJORITY_AGREE",
+        "leader_only": false,
+        "initial_validators": 5,
+        "agree_votes": 3,
+        "validator_execution_seen": true
+      }
+    },
+    {
+      "step": "neighbors-disagree",
+      "signer": "0xB3541E1a42c77C7eEEDf56984bb91C0deff018F9",
+      "nonce": "0x1",
+      "functionName": "index_rule",
+      "args": [
+        "stoneforger10/ring-preimage-index/961857c714fbec1ac74c28708d2209d49153297d/fixtures/neighbors-disagree.json",
+        "eda99c2f70fc79c8f35628a921cf91f1b9b95f880c44cc578a3770eaaefea9e1"
+      ],
+      "fee_wei": "78852000002588",
+      "hash": "0x83fcf178f53bcab2eb34afd5213724c85790438ebd7c42cbde566374c3b6b8bc",
+      "receipt": {
+        "hash": "0x83fcf178f53bcab2eb34afd5213724c85790438ebd7c42cbde566374c3b6b8bc",
+        "address": "0xd9Eb7cFf1d94b0010FF335eAD4096C75faF63Db5",
+        "status": "FINALIZED",
+        "execution": "SUCCESS",
+        "consensus": "MAJORITY_DISAGREE",
+        "leader_only": false,
+        "initial_validators": 5,
+        "agree_votes": 1,
+        "validator_execution_seen": true
+      }
+    }
+  ],
+  "rules": {},
+  "test_faucets": [
+    {
+      "address": "0xB3541E1a42c77C7eEEDf56984bb91C0deff018F9",
+      "requested_wei": "10000000000000000"
+    }
+  ],
+  "address": "0xd9Eb7cFf1d94b0010FF335eAD4096C75faF63Db5",
+  "source": {
+    "address": "0xd9Eb7cFf1d94b0010FF335eAD4096C75faF63Db5",
+    "source_match": true,
+    "sha256": "81dc442f433f857669a70f8209b9b285ad6df2adf5bdf224cf76f7c51ac4ec2c"
+  }
+}

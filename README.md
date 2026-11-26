@@ -9,3 +9,5 @@ RingPreimageIndex counts the labelled binary rings that produce a given output i
 The fixtures give different answers for target `1010`. Switching on when the neighbors differ yields four predecessors, including `0001`. Switching on when any of the three bits was one yields zero predecessors.
 
 Install `requirements-dev.txt`, then run `python -m pytest tests -q` and `genvm-lint check contracts/RingPreimageIndex.py`.
+
+[Submission](SUBMISSION.md) · [StudioNet proofs](LIVE_PROOFS.md)

@@ -1,0 +1,174 @@
+{
+  "network": "StudioNet",
+  "source_commit": "fd4077cc2fb7af49dd7578d0d3e6e45d63969083",
+  "transactions": [
+    {
+      "step": "deploy",
+      "signer": "0xFF457b23A4fE2E6Ea6C3aeBdcccF56c4D83E00A2",
+      "nonce": "0x0",
+      "functionName": "deploy",
+      "args": [],
+      "fee_wei": "78852000002588",
+      "hash": "0xd9a3c60c59761c52dc4d3de6aac305921f4626cf80b81a6c65be7800ee9b92b6",
+      "receipt": {
+        "hash": "0xd9a3c60c59761c52dc4d3de6aac305921f4626cf80b81a6c65be7800ee9b92b6",
+        "address": "0xe995d5EBAFE18a0376E9F19ba0Cd5B70bB597df9",
+        "status": "FINALIZED",
+        "execution": "SUCCESS",
+        "consensus": "MAJORITY_AGREE",
+        "leader_only": false,
+        "initial_validators": 5,
+        "agree_votes": 3,
+        "validator_execution_seen": true
+      }
+    },
+    {
+      "step": "neighbors-disagree",
+      "signer": "0x12f0d63897bc61F77c8f6ef1C8AB8042BEb8390f",
+      "nonce": "0x0",
+      "functionName": "index_rule",
+      "args": [
+        "stoneforger10/ring-preimage-index/fd4077cc2fb7af49dd7578d0d3e6e45d63969083/fixtures/neighbors-disagree.json",
+        "eda99c2f70fc79c8f35628a921cf91f1b9b95f880c44cc578a3770eaaefea9e1"
+      ],
+      "fee_wei": "78852000002588",
+      "hash": "0xe1318b182b1b01cb3aef4b2e2655138fafd34c60c1147c8602b333ac29420574",
+      "receipt": {
+        "hash": "0xe1318b182b1b01cb3aef4b2e2655138fafd34c60c1147c8602b333ac29420574",
+        "address": "0xe995d5EBAFE18a0376E9F19ba0Cd5B70bB597df9",
+        "status": "FINALIZED",
+        "execution": "SUCCESS",
+        "consensus": "MAJORITY_AGREE",
+        "leader_only": false,
+        "initial_validators": 5,
+        "agree_votes": 3,
+        "validator_execution_seen": true
+      }
+    },
+    {
+      "step": "any-bit",
+      "signer": "0x79caC087360ae4E29F07d4Ce0E3581A7B36C8E00",
+      "nonce": "0x0",
+      "functionName": "index_rule",
+      "args": [
+        "stoneforger10/ring-preimage-index/fd4077cc2fb7af49dd7578d0d3e6e45d63969083/fixtures/any-bit.json",
+        "ecfae2e9064b03e5d80182db7a7c8e99890fbd895472f1d90e147dfca15a7684"
+      ],
+      "fee_wei": "78852000002588",
+      "raw_send_started": true,
+      "hash": "0xdc1b58627b178b8872a8e9f056245909f955112627d13db23fc97c649f31f2c3",
+      "receipt": {
+        "hash": "0xdc1b58627b178b8872a8e9f056245909f955112627d13db23fc97c649f31f2c3",
+        "address": "0xe995d5EBAFE18a0376E9F19ba0Cd5B70bB597df9",
+        "status": "FINALIZED",
+        "execution": "SUCCESS",
+        "consensus": "MAJORITY_AGREE",
+        "leader_only": false,
+        "initial_validators": 5,
+        "agree_votes": 3,
+        "validator_execution_seen": true
+      }
+    }
+  ],
+  "rules": {
+    "neighbors-disagree": {
+      "record": {
+        "rule": "Under the current procedure, a cell becomes one exactly when its two neighbors have different values. It becomes zero when the neighbors match. The cell's own old value is ignored. A retired draft turned cells on whenever any of the three bits was one.",
+        "sha256": "eda99c2f70fc79c8f35628a921cf91f1b9b95f880c44cc578a3770eaaefea9e1",
+        "table": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "text": "{\n  \"rule\": \"Under the current procedure, a cell becomes one exactly when its two neighbors have different values. It becomes zero when the neighbors match. The cell's own old value is ignored. A retired draft turned cells on whenever any of the three bits was one.\"\n}\n",
+        "url": "https://raw.githubusercontent.com/stoneforger10/ring-preimage-index/fd4077cc2fb7af49dd7578d0d3e6e45d63969083/fixtures/neighbors-disagree.json"
+      },
+      "query": {
+        "target": "1010",
+        "answer": {
+          "count": "4",
+          "status": "READY",
+          "witness": "0001"
+        },
+        "independentlyEnumerated": [
+          "0001",
+          "0100",
+          "1011",
+          "1110"
+        ]
+      }
+    },
+    "any-bit": {
+      "record": {
+        "rule": "Under the current procedure, a cell becomes one if any of the left neighbor, the cell itself, or the right neighbor was one. It becomes zero only if all three were zero. An abandoned proposal activated cells only when their two neighbors differed.",
+        "sha256": "ecfae2e9064b03e5d80182db7a7c8e99890fbd895472f1d90e147dfca15a7684",
+        "table": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "text": "{\n  \"rule\": \"Under the current procedure, a cell becomes one if any of the left neighbor, the cell itself, or the right neighbor was one. It becomes zero only if all three were zero. An abandoned proposal activated cells only when their two neighbors differed.\"\n}\n",
+        "url": "https://raw.githubusercontent.com/stoneforger10/ring-preimage-index/fd4077cc2fb7af49dd7578d0d3e6e45d63969083/fixtures/any-bit.json"
+      },
+      "query": {
+        "target": "1010",
+        "answer": {
+          "count": "0",
+          "status": "READY",
+          "witness": null
+        },
+        "independentlyEnumerated": []
+      }
+    }
+  },
+  "test_faucets": [
+    {
+      "address": "0xFF457b23A4fE2E6Ea6C3aeBdcccF56c4D83E00A2",
+      "requested_wei": "10000000000000000"
+    },
+    {
+      "address": "0x12f0d63897bc61F77c8f6ef1C8AB8042BEb8390f",
+      "verified_balance_wei": "10000000000000000"
+    },
+    {
+      "address": "0x79caC087360ae4E29F07d4Ce0E3581A7B36C8E00",
+      "verified_balance_wei": "10000000000000000"
+    }
+  ],
+  "address": "0xe995d5EBAFE18a0376E9F19ba0Cd5B70bB597df9",
+  "source": {
+    "address": "0xe995d5EBAFE18a0376E9F19ba0Cd5B70bB597df9",
+    "source_match": true,
+    "sha256": "9300c64600bb0be1ad58bf2659358a8383bdc454e66f8f3d4db88325debf8fdf"
+  },
+  "unsent_attempts": [
+    {
+      "step": "any-bit",
+      "signer": "0x12f0d63897bc61F77c8f6ef1C8AB8042BEb8390f",
+      "nonce": "0x1",
+      "functionName": "index_rule",
+      "args": [
+        "stoneforger10/ring-preimage-index/fd4077cc2fb7af49dd7578d0d3e6e45d63969083/fixtures/any-bit.json",
+        "ecfae2e9064b03e5d80182db7a7c8e99890fbd895472f1d90e147dfca15a7684"
+      ],
+      "fee_wei": "78852000002588",
+      "nonce_check": {
+        "latest": "0x1",
+        "pending": "0x1"
+      },
+      "rule_absent": true,
+      "raw_send_started": false
+    }
+  ],
+  "verified": true
+}

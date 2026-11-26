@@ -21,6 +21,7 @@ assert.equal(studionet.id, 61999);
 const originalFetch = globalThis.fetch;
 const sent = new Map();
 let currentEntry;
+let deploymentFees;
 globalThis.fetch = async (input, options) => {
   const url = String(input);
   const request = JSON.parse(options?.body ?? '{}');
@@ -31,6 +32,8 @@ globalThis.fetch = async (input, options) => {
   const payload = request.params[0];
   assert.match(payload, /^0x[a-f0-9]+$/i);
   if (!sent.has(payload)) {
+    currentEntry.raw_send_started = true;
+    save();
     sent.set(payload, (async () => {
       const response = await originalFetch(input, options);
       const body = await response.text();
@@ -54,12 +57,13 @@ async function transaction(step, account, functionName, args) {
     assert(!verifyOnly && account, 'Missing broadcast journal');
     const nonce = await rpc('eth_getTransactionCount', [account.address, 'latest']);
     assert.equal(await rpc('eth_getTransactionCount', [account.address, 'pending']), nonce);
-    const {defaultFees: fees} = await rpc('sim_getFeeConfig', []);
+    const fees = deploymentFees;
     assert(fees?.distribution);
     const feeValue = BigInt(fees.feeValue);
     assert(feeValue >= 0n && feeValue <= 1_000_000_000_000_000n, 'Studio quote exceeds demo budget');
     assert(BigInt(await rpc('eth_getBalance', [account.address, 'latest'])) >= feeValue);
-    entry = {step, signer: account.address, nonce, functionName, args, fee_wei: String(feeValue)};
+    entry = {step, signer: account.address, nonce, functionName, args, fee_wei: String(feeValue),
+      raw_send_started: false};
     proof.transactions.push(entry);
     save();
     currentEntry = entry;
@@ -98,27 +102,47 @@ async function transaction(step, account, functionName, args) {
 
 assert(verifyOnly ? proof.verified : proof.transactions.length === 0 || resume,
   'Use a fresh journal, --resume for acknowledged sends, or --verify-only');
+if (resume && !verifyOnly) {
+  const unsent = proof.transactions.filter(entry => !entry.hash && entry.raw_send_started === false);
+  if (unsent.length) {
+    proof.unsent_attempts ??= [];
+    proof.unsent_attempts.push(...unsent);
+    proof.transactions = proof.transactions.filter(entry => !unsent.includes(entry));
+    save();
+  }
+}
 assert(proof.transactions.every(entry => entry.hash),
   'An attempted send has no acknowledged hash; inspect its signer and nonce before continuing');
 
-async function fund() {
+async function fund(transactionCount) {
+  const {defaultFees: fees} = await rpc('sim_getFeeConfig', []);
+  assert(fees?.distribution, 'Studio fee configuration missing');
+  const fee = BigInt(fees.feeValue);
+  assert(fee >= 0n && fee <= 1_000_000_000_000_000n, 'Studio quote exceeds demo budget');
+  deploymentFees = fees;
   const account = createAccount();
   const amount = 10_000_000_000_000_000;
-  try {
-    const response = await fetch('https://studio.genlayer.com/api', {
-      method: 'POST', headers: {'content-type': 'application/json'},
-      body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'sim_fundAccount', params: [account.address, amount]}),
-      signal: AbortSignal.timeout(25000),
-    });
-    const result = await response.json();
-    assert(response.ok && !result.error, 'Studio faucet rejected request');
-  } catch {
-    console.log('Checking balance after an unconfirmed faucet response');
+  const required = fee * BigInt(transactionCount);
+  let balance = BigInt(await rpc('eth_getBalance', [account.address, 'latest']));
+  for (let attempt = 0; balance < required && attempt < 2; attempt++) {
+    try {
+      const response = await fetch('https://studio.genlayer.com/api', {
+        method: 'POST', headers: {'content-type': 'application/json'},
+        body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'sim_fundAccount', params: [account.address, amount]}),
+        signal: AbortSignal.timeout(25000),
+      });
+      const reply = await response.json();
+      if (!response.ok || reply.error) {
+        console.log('Studio faucet status', response.status, reply.error?.code ?? '');
+      }
+    } catch {
+      console.log('Checking balance after an unconfirmed faucet response');
+    }
+    balance = BigInt(await rpc('eth_getBalance', [account.address, 'latest']));
   }
-  const balance = BigInt(await rpc('eth_getBalance', [account.address, 'latest']));
-  assert(balance >= BigInt(amount), 'Studio faucet did not credit the demo account');
+  assert(balance >= required, 'Studio faucet balance does not cover the quoted test fees');
   proof.test_faucets ??= [];
-  proof.test_faucets.push({address: account.address, requested_wei: String(amount)});
+  proof.test_faucets.push({address: account.address, verified_balance_wei: String(balance)});
   save();
   return account;
 }
@@ -128,8 +152,8 @@ const cases = [
   {name: 'any-bit', table: [0, 1, 1, 1, 1, 1, 1, 1], count: '0', witness: null},
 ];
 const completedSteps = new Set(proof.transactions.map(entry => entry.step));
-const account = verifyOnly || ['deploy', ...cases.map(test => test.name)]
-  .every(step => completedSteps.has(step)) ? null : await fund();
+const pending = ['deploy', ...cases.map(test => test.name)].filter(step => !completedSteps.has(step));
+const account = verifyOnly || !pending.length ? null : await fund(pending.length);
 
 const deployment = await transaction('deploy', account, 'deploy', []);
 proof.address = deployment.address;
