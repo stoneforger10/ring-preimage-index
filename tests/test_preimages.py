@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "stoneforger10/ring-preimage-index/" + "a" * 40 + "/fixtures/"
 DIFFER = [0, 1, 0, 1, 1, 0, 1, 0]
 ANY = [0, 1, 1, 1, 1, 1, 1, 1]
+XOR_EXPRESSION = ["XOR", "LEFT", "RIGHT"]
+OR_EXPRESSION = ["OR", "LEFT", ["OR", "CENTER", "RIGHT"]]
 
 
 @pytest.fixture
@@ -21,24 +23,24 @@ def index(direct_deploy):
     return instance, sys.modules[type(instance._instance).__module__]
 
 
-def mock(vm, name, table, tampered=False):
+def mock(vm, name, expression, tampered=False):
     body = (ROOT / "fixtures" / (name + ".json")).read_bytes()
     path = PREFIX + name + ".json"
     vm.clear_mocks()
     vm.mock_web(re.escape("https://raw.githubusercontent.com/" + path) + "$", {
         "method": "GET", "response": {"status": 200, "headers": {}, "body": body + (b" " if tampered else b"")},
     })
-    vm.mock_llm(r".*RING PREIMAGE RULE EXTRACTION.*", json.dumps({"table": table}))
+    vm.mock_llm(r".*RING PREIMAGE RULE EXTRACTION.*", json.dumps({"expression": expression}))
     return path, hashlib.sha256(body).hexdigest()
 
 
-@pytest.mark.parametrize(("name", "table", "count", "witness"), [
-    ("neighbors-disagree", DIFFER, "4", "0001"),
-    ("any-bit", ANY, "0", None),
+@pytest.mark.parametrize(("name", "expression", "table", "count", "witness"), [
+    ("neighbors-disagree", XOR_EXPRESSION, DIFFER, "4", "0001"),
+    ("any-bit", OR_EXPRESSION, ANY, "0", None),
 ])
-def test_agreed_manual_controls_inversion(index, direct_vm, name, table, count, witness):
+def test_agreed_manual_controls_inversion(index, direct_vm, name, expression, table, count, witness):
     contract, _ = index
-    args = mock(direct_vm, name, table)
+    args = mock(direct_vm, name, expression)
     key = contract.index_rule(*args)
     assert key == args[1]
     assert direct_vm.run_validator()
@@ -48,11 +50,13 @@ def test_agreed_manual_controls_inversion(index, direct_vm, name, table, count, 
 
 def test_validator_rejects_changed_rule_and_bytes(index, direct_vm):
     contract, _ = index
-    args = mock(direct_vm, "neighbors-disagree", DIFFER)
+    args = mock(direct_vm, "neighbors-disagree", XOR_EXPRESSION)
     contract.index_rule(*args)
-    mock(direct_vm, "neighbors-disagree", ANY)
+    mock(direct_vm, "neighbors-disagree", ["XOR", "RIGHT", "LEFT"])
+    assert direct_vm.run_validator()
+    mock(direct_vm, "neighbors-disagree", OR_EXPRESSION)
     assert not direct_vm.run_validator()
-    mock(direct_vm, "neighbors-disagree", DIFFER, tampered=True)
+    mock(direct_vm, "neighbors-disagree", XOR_EXPRESSION, tampered=True)
     assert not direct_vm.run_validator()
     assert contract.index_rule(*args) == args[1]
 
@@ -88,3 +92,15 @@ def test_sixty_four_cell_counter_is_exact(index):
     assert module.invert([0] * 8, "0" * 64) == {
         "status": "READY", "count": str(2**64), "witness": "0" * 64,
     }
+
+
+def test_boolean_normalization_is_bounded(index):
+    _, module = index
+    assert module.truth_mask(["AND", "LEFT", ["NOT", "RIGHT"]]) == 0x50
+    with pytest.raises(ValueError):
+        module.truth_mask(["OR", "LEFT"])
+    expression = "ONE"
+    for _ in range(7):
+        expression = ["NOT", expression]
+    with pytest.raises(ValueError):
+        module.truth_mask(expression)

@@ -2,7 +2,7 @@
 
 RingPreimageIndex counts the labelled binary rings that produce a given output in one synchronous update. It returns the exact number and the lexicographically smallest starting ring when one exists.
 
-`index_rule(coordinate, commitment)` accepts a full GitHub commit path and the exact SHA-256 of a JSON rule document. The leader and validators independently fetch the full text, check its digest, and use an LLM to extract the eight outputs for neighborhoods 000 through 111. Agreement compares every output bit and the complete evidence. A rule with any ambiguous output can be recorded as unknown.
+`index_rule(coordinate, commitment)` accepts a full GitHub commit path and the exact SHA-256 of a JSON rule document. The leader and validators independently fetch the full text, check its digest, and use an LLM to extract a bounded Boolean expression. Each evaluates the expression over all eight neighborhoods. Agreement compares every output bit and the complete evidence. Equivalent expressions produce the same canonical table. Ambiguous rules can be recorded as unknown.
 
 `get_rule(commitment)` returns the full source and normalized table. `preimages(commitment, target)` accepts a binary string of length 3 through 64. Each cell sees the preceding and following cells with wraparound. The solver counts closed walks over the four adjacent-bit pairs. It preserves the smallest prefix reaching each pair and counts all prefixes exactly. Counts are decimal strings, including zero when no predecessor exists. An unknown rule yields null.
 
